@@ -66,7 +66,7 @@ android {
         create("lite") {
             dimension = "version"
             isDefault = true
-            applicationIdSuffix = ".lite"
+            applicationIdSuffix = ".lite2"
         }
     }
 
