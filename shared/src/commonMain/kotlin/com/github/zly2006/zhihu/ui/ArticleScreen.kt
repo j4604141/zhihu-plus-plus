@@ -23,7 +23,7 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.focusable;import androidx.compose.ui.focus.FocusRequester;import androidx.compose.ui.focus.focusRequester;import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.LocalBringIntoViewSpec
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
@@ -211,7 +211,7 @@ fun ArticleScreen(
     val backStackEntry by articleNavController?.currentBackStackEntryAsState()
         ?: remember { mutableStateOf(null) }
 
-    val scrollState = rememberScrollState()
+    val scrollState = rememberScrollState(); val a11yFocusRequester = remember { FocusRequester() }
     val coroutineScope = rememberCoroutineScope()
     val settings = rememberSettingsStore()
     val isTitleAutoHide by rememberObservedSetting(settings, "titleAutoHide") { getBoolean("titleAutoHide", false) }
@@ -1050,7 +1050,7 @@ fun ArticleScreen(
                 Box {
                     Column(
                         modifier = Modifier
-                            .fillMaxSize().padding(horizontal = 16.dp).semantics { pageDown { coroutineScope.launch { scrollState.animateScrollBy(scrollState.viewportSize * 0.85f) }; true }; pageUp { coroutineScope.launch { scrollState.animateScrollBy(-scrollState.viewportSize * 0.85f) }; true } }.verticalScroll(scrollState)
+                            .fillMaxSize().padding(horizontal = 16.dp).focusRequester(a11yFocusRequester).focusable().semantics { pageDown { if (!scrollState.canScrollForward) return@pageDown false; coroutineScope.launch { scrollState.animateScrollBy(scrollState.viewportSize * 0.85f); runCatching { a11yFocusRequester.requestFocus() } }; true }; pageUp { if (!scrollState.canScrollBackward) return@pageUp false; coroutineScope.launch { scrollState.animateScrollBy(-scrollState.viewportSize * 0.85f); runCatching { a11yFocusRequester.requestFocus() } }; true } }.verticalScroll(scrollState)
                             .padding(innerPadding)
                             .padding(top = 8.dp),
                     ) {
