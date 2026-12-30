@@ -23,7 +23,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn; import androidx.compose.foundation.gestures.animateScrollBy; import androidx.compose.runtime.rememberCoroutineScope; import androidx.compose.ui.semantics.CollectionInfo; import androidx.compose.ui.semantics.collectionInfo; import androidx.compose.ui.semantics.pageDown; import androidx.compose.ui.semantics.pageUp; import androidx.compose.ui.semantics.semantics; import kotlinx.coroutines.launch
+import androidx.compose.foundation.focusable;import androidx.compose.ui.focus.FocusRequester;import androidx.compose.ui.focus.focusRequester;import androidx.compose.foundation.lazy.LazyColumn; import androidx.compose.foundation.gestures.animateScrollBy; import androidx.compose.runtime.rememberCoroutineScope; import androidx.compose.ui.semantics.CollectionInfo; import androidx.compose.ui.semantics.collectionInfo; import androidx.compose.ui.semantics.pageDown; import androidx.compose.ui.semantics.pageUp; import androidx.compose.ui.semantics.semantics; import kotlinx.coroutines.launch
 import androidx.compose.foundation.lazy.LazyItemScope
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
@@ -156,9 +156,9 @@ fun <T> PaginatedList(
         }
     }
 
-    val scope = rememberCoroutineScope(); LazyColumn(
+    val scope = rememberCoroutineScope(); val a11yFocusRequester = remember { FocusRequester() }; LazyColumn(
         state = listState,
-        modifier = modifier.semantics { collectionInfo = CollectionInfo(rowCount = items.size, columnCount = 1); pageDown { scope.launch { listState.animateScrollBy(listState.layoutInfo.viewportSize.height * 0.85f) }; true }; pageUp { scope.launch { listState.animateScrollBy(-listState.layoutInfo.viewportSize.height * 0.85f) }; true } },
+        modifier = modifier.focusRequester(a11yFocusRequester).focusable().semantics { collectionInfo = CollectionInfo(rowCount = items.size, columnCount = 1); pageDown { if (!listState.canScrollForward) return@pageDown false; scope.launch { listState.animateScrollBy(listState.layoutInfo.viewportSize.height * 0.85f); runCatching { a11yFocusRequester.requestFocus() } }; true }; pageUp { if (!listState.canScrollBackward) return@pageUp false; scope.launch { listState.animateScrollBy(-listState.layoutInfo.viewportSize.height * 0.85f); runCatching { a11yFocusRequester.requestFocus() } }; true } },
         contentPadding = contentPadding,
         reverseLayout = reverseLayout,
     ) {
