@@ -28,7 +28,7 @@ import androidx.compose.foundation.gestures.LocalBringIntoViewSpec
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Column; import androidx.compose.foundation.gestures.animateScrollBy; import androidx.compose.foundation.layout.fillMaxSize; import androidx.compose.ui.semantics.pageDown; import androidx.compose.ui.semantics.pageUp
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -1050,8 +1050,7 @@ fun ArticleScreen(
                 Box {
                     Column(
                         modifier = Modifier
-                            .padding(horizontal = 16.dp)
-                            .verticalScroll(scrollState)
+                            .fillMaxSize().padding(horizontal = 16.dp).semantics { pageDown { coroutineScope.launch { scrollState.animateScrollBy(scrollState.viewportSize * 0.85f) }; true }; pageUp { coroutineScope.launch { scrollState.animateScrollBy(-scrollState.viewportSize * 0.85f) }; true } }.verticalScroll(scrollState)
                             .padding(innerPadding)
                             .padding(top = 8.dp),
                     ) {
